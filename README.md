@@ -1,48 +1,48 @@
 # Savana
 
-Android-клієнт для аналізу музичних треків і підбору рекомендацій.
+Android client for music track analysis and recommendations.
 
-## Можливості
+## Features
 
-- Вхід та покрокова реєстрація з вибором аватара.
-- Вибір локального MP3 і виділення 30-секундного фрагмента для аналізу.
-- Радарна діаграма характеристик треку.
-- Список рекомендованих треків із вбудованим аудіоплеєром.
-- Історія завантажених композицій.
+- Sign-in and multi-step registration with avatar selection.
+- Local MP3 selection and 30-second clip trimming for analysis.
+- Radar chart of track audio features.
+- Recommended tracks list with a built-in audio player.
+- History of uploaded tracks.
 
-## Архітектура та DI
+## Architecture & DI
 
-**Clean Architecture + MVVM** з односпрямованим потоком даних (`StateFlow`, `LiveData`):
+**Clean Architecture + MVVM** with unidirectional data flow (`StateFlow`, `LiveData`):
 
 ```text
 View -> ViewModel -> UseCase -> Repository <- RepositoryImpl -> Local / API
 ```
 
-- **UI:** Activity, Fragment, XML (ViewBinding), кастомні View, Jetpack Compose; спільний стан через `activityViewModel`.
-- **Domain:** моделі, інтерфейси репозиторіїв, UseCases.
-- **Data:** реалізації репозиторіїв, REST API, SharedPreferences.
-- **DI (Koin):** 4 модулі (локальне сховище, автентифікація, реєстрація, головний). Репозиторії, UseCases та DAO — `single`, ViewModel — `viewModel`. Retrofit-сервіси ініціалізуються окремим `lazy`-синглтоном.
+- **UI:** Activity, Fragment, XML (ViewBinding), custom Views, Jetpack Compose; shared state via `activityViewModel`.
+- **Domain:** Models, repository interfaces, UseCases.
+- **Data:** Repository implementations, REST API, SharedPreferences.
+- **DI (Koin):** 4 modules (local storage, authentication, registration, main). Repositories, UseCases, and DAOs are `single`; ViewModels are `viewModel`. Retrofit services are initialized via a separate `lazy` singleton.
 
-## Технології
+## Tech Stack
 
-- **База:** Kotlin, Android SDK (API 29–35), Gradle (Kotlin DSL).
+- **Core:** Kotlin, Android SDK (API 29–35), Gradle (Kotlin DSL).
 - **UI:** XML + ViewBinding, Jetpack Compose (Material 3), Navigation Component, ViewPager2, Shimmer.
-- **Асинхронність:** Coroutines, StateFlow, LiveData, ViewModel.
-- **DI та мережа:** Koin, Retrofit 2, OkHttp, Gson.
-- **Медіа та графіка:** Media3 (ExoPlayer), MPAndroidChart, Coil.
+- **Concurrency:** Coroutines, StateFlow, LiveData, ViewModel.
+- **DI & Networking:** Koin, Retrofit 2, OkHttp, Gson.
+- **Media & Graphics:** Media3 (ExoPlayer), MPAndroidChart, Coil.
 
-## Що варто виправити (протікання абстракцій)
+## Known Issues (Leaky Abstractions)
 
-- **Domain -> Data:** прибрати пряме використання `UserDao` у UseCases і перенести мапери DTO у шар Data.
-- **Domain -> UI/Android:** прибрати `RadarEntry` (`MPAndroidChart`) та `Parcelable` із доменних моделей.
-- **Data -> DI:** передавати Retrofit-сервіси у репозиторії через Koin замість глобального синглтона.
-- **UI -> Data/Android:** ізолювати `ByteArrayDataSource` та прибрати передачу `Context` у методи ViewModel.
+- **Domain -> Data:** Remove direct `UserDao` usage from UseCases and move DTO mappers to the Data layer.
+- **Domain -> UI/Android:** Remove `RadarEntry` (`MPAndroidChart`) and `Parcelable` from domain models.
+- **Data -> DI:** Inject Retrofit services into repositories via Koin instead of a global singleton.
+- **UI -> Data/Android:** Isolate `ByteArrayDataSource` and stop passing `Context` into ViewModel methods.
 
-## Запуск
+## Getting Started
 
-1. Відкрийте проєкт в Android Studio.
-2. Додайте в локальну конфігурацію адресу API:
+1. Open the project in Android Studio.
+2. Add the API URL to your local configuration:
    ```properties
    network.api.url="https://your-api-url.example/"
    ```
-3. Запустіть на пристрої або емуляторі (Java 11, Android 10+).
+3. Run on a device or emulator (Java 11, Android 10+).
